@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-calculator"></i> Nutrition Calculator</h1>
+            <p class="subtitle">Track your daily nutrition intake with ease</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Food Search Section -->
+            <div class="card search-section">
+                <h2><i class="fas fa-search"></i> Add Food Item</h2>
+                <div class="search-container">
+                    <input type="text" id="foodSearch" placeholder="Search for food items..." autocomplete="off">
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+                <div class="quantity-container">
+                    <label for="quantity">Quantity (grams):</label>
+                    <input type="number" id="quantity" value="100" min="1" max="10000">
+                    <button id="addFood" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Food
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selected Foods Section -->
+            <div class="card selected-foods-section">
+                <h2><i class="fas fa-utensils"></i> Your Food Items</h2>
+                <div id="selectedFoods" class="selected-foods">
+                    <p class="empty-state">No food items added yet. Start by searching above!</p>
+                </div>
+                <button id="clearAll" class="btn btn-secondary" style="display: none;">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+            </div>
+
+            <!-- Nutrition Summary Section -->
+            <div class="card nutrition-summary">
+                <h2><i class="fas fa-chart-pie"></i> Nutrition Summary</h2>
+                <div class="nutrition-grid">
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Calories</div>
+                        <div class="nutrition-value" id="totalCalories">0</div>
+                        <div class="nutrition-unit">kcal</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Protein</div>
+                        <div class="nutrition-value" id="totalProtein">0</div>
+                        <div class="nutrition-unit">g</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Carbs</div>
+                        <div class="nutrition-value" id="totalCarbs">0</div>
+                        <div class="nutrition-unit">g</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Fat</div>
+                        <div class="nutrition-value" id="totalFat">0</div>
+                        <div class="nutrition-unit">g</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Fiber</div>
+                        <div class="nutrition-value" id="totalFiber">0</div>
+                        <div class="nutrition-unit">g</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Sugar</div>
+                        <div class="nutrition-value" id="totalSugar">0</div>
+                        <div class="nutrition-unit">g</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Sodium</div>
+                        <div class="nutrition-value" id="totalSodium">0</div>
+                        <div class="nutrition-unit">mg</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-label">Calcium</div>
+                        <div class="nutrition-value" id="totalCalcium">0</div>
+                        <div class="nutrition-unit">mg</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medical Conditions Section -->
+            <div class="card medical-conditions">
+                <h2><i class="fas fa-heartbeat"></i> Medical Conditions & Profile</h2>
+                <div class="profile-section">
+                    <div class="profile-inputs">
+                        <div class="input-group">
+                            <label for="age">Age:</label>
+                            <input type="number" id="age" value="30" min="18" max="100">
+                        </div>
+                        <div class="input-group">
+                            <label for="gender">Gender:</label>
+                            <select id="gender">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="activityLevel">Activity Level:</label>
+                            <select id="activityLevel">
+                                <option value="sedentary">Sedentary</option>
+                                <option value="light">Light Activity</option>
+                                <option value="moderate">Moderate Activity</option>
+                                <option value="active">Very Active</option>
+                                <option value="extra">Extra Active</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="medical-conditions-selection">
+                        <h3>Medical Conditions:</h3>
+                        <div class="conditions-grid">
+                            <label class="condition-checkbox">
+                                <input type="checkbox" id="diabetes" value="diabetes">
+                                <span class="checkmark"></span>
+                                <div class="condition-info">
+                                    <strong>Diabetes</strong>
+                                    <small>Type 1 or Type 2</small>
+                                </div>
+                            </label>
+                            <label class="condition-checkbox">
+                                <input type="checkbox" id="obesity" value="obesity">
+                                <span class="checkmark"></span>
+                                <div class="condition-info">
+                                    <strong>Obesity</strong>
+                                    <small>BMI ≥ 30</small>
+                                </div>
+                            </label>
+                            <label class="condition-checkbox">
+                                <input type="checkbox" id="thyroid" value="thyroid">
+                                <span class="checkmark"></span>
+                                <div class="condition-info">
+                                    <strong>Thyroid Issues</strong>
+                                    <small>Hypo/Hyperthyroidism</small>
+                                </div>
+                            </label>
+                            <label class="condition-checkbox">
+                                <input type="checkbox" id="pcod" value="pcod">
+                                <span class="checkmark"></span>
+                                <div class="condition-info">
+                                    <strong>PCOD/PCOS</strong>
+                                    <small>Hormonal disorder</small>
+                                </div>
+                            </label>
+                            <label class="condition-checkbox">
+                                <input type="checkbox" id="hypertension" value="hypertension">
+                                <span class="checkmark"></span>
+                                <div class="condition-info">
+                                    <strong>Hypertension</strong>
+                                    <small>High blood pressure</small>
+                                </div>
+                            </label>
+                            <label class="condition-checkbox">
+                                <input type="checkbox" id="heart_disease" value="heart_disease">
+                                <span class="checkmark"></span>
+                                <div class="condition-info">
+                                    <strong>Heart Disease</strong>
+                                    <small>Cardiovascular issues</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="updateProfile" class="btn btn-primary">
+                        <i class="fas fa-sync-alt"></i> Update Nutrition Goals
+                    </button>
+                </div>
+                
+                <div id="conditionRecommendations" class="recommendations" style="display: none;">
+                    <h3><i class="fas fa-info-circle"></i> Personalized Recommendations</h3>
+                    <div id="recommendationsList" class="recommendations-list"></div>
+                </div>
+            </div>
+
+            <!-- Daily Goals Section -->
+            <div class="card daily-goals">
+                <h2><i class="fas fa-target"></i> Daily Goals Progress</h2>
+                <div class="goals-grid">
+                    <div class="goal-item">
+                        <div class="goal-label">Calories</div>
+                        <div class="goal-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="caloriesProgress"></div>
+                            </div>
+                            <span class="goal-text"><span id="caloriesPercent">0</span>% of <span id="caloriesGoal">2000</span> kcal</span>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <div class="goal-label">Protein</div>
+                        <div class="goal-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="proteinProgress"></div>
+                            </div>
+                            <span class="goal-text"><span id="proteinPercent">0</span>% of <span id="proteinGoal">150</span>g</span>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <div class="goal-label">Carbs</div>
+                        <div class="goal-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="carbsProgress"></div>
+                            </div>
+                            <span class="goal-text"><span id="carbsPercent">0</span>% of <span id="carbsGoal">250</span>g</span>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <div class="goal-label">Fat</div>
+                        <div class="goal-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="fatProgress"></div>
+                            </div>
+                            <span class="goal-text"><span id="fatPercent">0</span>% of <span id="fatGoal">65</span>g</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>&copy; 2025 Nutrition Calculator. Built for healthy living.</p>
+        </footer>
+    </div>
+
+    <script src="nutrition-data.js"></script>
+    <script src="medical-profiles.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
