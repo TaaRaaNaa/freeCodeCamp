@@ -2,15 +2,24 @@
 class NutritionCalculator {
     constructor() {
         this.selectedFoods = [];
+        this.userProfile = {
+            age: 30,
+            gender: 'male',
+            activityLevel: 'moderate',
+            medicalConditions: []
+        };
         this.dailyGoals = {
             calories: 2000,
             protein: 150,
             carbs: 250,
-            fat: 65
+            fat: 65,
+            fiber: 25,
+            sodium: 2300
         };
         
         this.initializeElements();
         this.bindEvents();
+        this.loadSavedData();
         this.updateDisplay();
     }
     
@@ -42,6 +51,25 @@ class NutritionCalculator {
         this.proteinPercent = document.getElementById('proteinPercent');
         this.carbsPercent = document.getElementById('carbsPercent');
         this.fatPercent = document.getElementById('fatPercent');
+        
+        // Goal display elements
+        this.caloriesGoal = document.getElementById('caloriesGoal');
+        this.proteinGoal = document.getElementById('proteinGoal');
+        this.carbsGoal = document.getElementById('carbsGoal');
+        this.fatGoal = document.getElementById('fatGoal');
+        
+        // Medical profile elements
+        this.ageInput = document.getElementById('age');
+        this.genderSelect = document.getElementById('gender');
+        this.activityLevelSelect = document.getElementById('activityLevel');
+        this.updateProfileBtn = document.getElementById('updateProfile');
+        this.conditionRecommendations = document.getElementById('conditionRecommendations');
+        this.recommendationsList = document.getElementById('recommendationsList');
+        
+        // Medical condition checkboxes
+        this.medicalConditionCheckboxes = [
+            'diabetes', 'obesity', 'thyroid', 'pcod', 'hypertension', 'heart_disease'
+        ].map(id => document.getElementById(id));
     }
     
     bindEvents() {
@@ -78,8 +106,15 @@ class NutritionCalculator {
         // Clear all button
         this.clearAllBtn.addEventListener('click', () => this.clearAllFoods());
         
-        // Load saved data on page load
-        this.loadSavedData();
+        // Medical profile events
+        this.updateProfileBtn.addEventListener('click', () => this.updateUserProfile());
+        
+        // Medical condition checkbox events
+        this.medicalConditionCheckboxes.forEach(checkbox => {
+            if (checkbox) {
+                checkbox.addEventListener('change', () => this.onConditionChange());
+            }
+        });
     }
     
     handleSearch(query) {
@@ -258,6 +293,12 @@ class NutritionCalculator {
         this.carbsPercent.textContent = Math.round(carbsPercent);
         this.fatPercent.textContent = Math.round(fatPercent);
         
+        // Update goal displays
+        if (this.caloriesGoal) this.caloriesGoal.textContent = this.dailyGoals.calories;
+        if (this.proteinGoal) this.proteinGoal.textContent = this.dailyGoals.protein;
+        if (this.carbsGoal) this.carbsGoal.textContent = this.dailyGoals.carbs;
+        if (this.fatGoal) this.fatGoal.textContent = this.dailyGoals.fat;
+        
         // Change color based on progress
         this.updateProgressColor(this.caloriesProgress, caloriesPercent);
         this.updateProgressColor(this.proteinProgress, proteinPercent);
@@ -306,11 +347,145 @@ class NutritionCalculator {
         });
     }
     
+    updateUserProfile() {
+        // Get profile data
+        this.userProfile.age = parseInt(this.ageInput.value);
+        this.userProfile.gender = this.genderSelect.value;
+        this.userProfile.activityLevel = this.activityLevelSelect.value;
+        
+        // Get selected medical conditions
+        this.userProfile.medicalConditions = this.medicalConditionCheckboxes
+            .filter(checkbox => checkbox && checkbox.checked)
+            .map(checkbox => checkbox.value);
+        
+        // Calculate personalized goals
+        this.dailyGoals = calculatePersonalizedGoals(this.userProfile, this.userProfile.medicalConditions);
+        
+        // Update recommendations
+        this.updateRecommendations();
+        
+        // Update display
+        this.updateDisplay();
+        this.saveData();
+        
+        this.showSuccess('Nutrition goals updated based on your profile!');
+    }
+    
+    onConditionChange() {
+        // Update recommendations in real-time when conditions change
+        const selectedConditions = this.medicalConditionCheckboxes
+            .filter(checkbox => checkbox && checkbox.checked)
+            .map(checkbox => checkbox.value);
+        
+        if (selectedConditions.length > 0) {
+            this.updateRecommendations(selectedConditions);
+        } else {
+            this.conditionRecommendations.style.display = 'none';
+        }
+    }
+    
+    updateRecommendations(conditions = null) {
+        const selectedConditions = conditions || this.userProfile.medicalConditions;
+        
+        if (selectedConditions.length === 0) {
+            this.conditionRecommendations.style.display = 'none';
+            return;
+        }
+        
+        const recommendations = getConditionRecommendations(selectedConditions);
+        const foodRecs = getFoodRecommendations(selectedConditions);
+        
+        let html = '';
+        
+        // Add general recommendations
+        recommendations.forEach(rec => {
+            html += `
+                <div class="recommendation-item">
+                    <div class="recommendation-icon ${rec.type}">
+                        <i class="fas fa-${rec.type === 'warning' ? 'exclamation-triangle' : 
+                                           rec.type === 'success' ? 'check' : 'info-circle'}"></i>
+                    </div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">${rec.title}</div>
+                        <div class="recommendation-text">${rec.text}</div>
+                        <small style="color: #6c757d; font-style: italic;">For: ${rec.condition}</small>
+                    </div>
+                </div>
+            `;
+        });
+        
+        // Add food recommendations
+        if (foodRecs.encouraged.length > 0) {
+            html += `
+                <div class="recommendation-item">
+                    <div class="recommendation-icon success">
+                        <i class="fas fa-thumbs-up"></i>
+                    </div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Encouraged Foods</div>
+                        <div class="recommendation-text">${foodRecs.encouraged.join(', ')}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (foodRecs.limited.length > 0) {
+            html += `
+                <div class="recommendation-item">
+                    <div class="recommendation-icon warning">
+                        <i class="fas fa-exclamation"></i>
+                    </div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Foods to Limit</div>
+                        <div class="recommendation-text">${foodRecs.limited.join(', ')}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (foodRecs.avoided.length > 0) {
+            html += `
+                <div class="recommendation-item">
+                    <div class="recommendation-icon warning">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Foods to Avoid</div>
+                        <div class="recommendation-text">${foodRecs.avoided.join(', ')}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        this.recommendationsList.innerHTML = html;
+        this.conditionRecommendations.style.display = 'block';
+    }
+    
+    loadUserProfile() {
+        // Set form values from saved profile
+        if (this.ageInput) this.ageInput.value = this.userProfile.age;
+        if (this.genderSelect) this.genderSelect.value = this.userProfile.gender;
+        if (this.activityLevelSelect) this.activityLevelSelect.value = this.userProfile.activityLevel;
+        
+        // Set medical condition checkboxes
+        this.medicalConditionCheckboxes.forEach(checkbox => {
+            if (checkbox) {
+                checkbox.checked = this.userProfile.medicalConditions.includes(checkbox.value);
+            }
+        });
+        
+        // Update recommendations if conditions are selected
+        if (this.userProfile.medicalConditions.length > 0) {
+            this.updateRecommendations();
+        }
+    }
+    
     saveData() {
         try {
             localStorage.setItem('nutritionCalculatorData', JSON.stringify({
                 selectedFoods: this.selectedFoods,
                 dailyGoals: this.dailyGoals,
+                userProfile: this.userProfile,
                 lastUpdated: new Date().toISOString()
             }));
         } catch (error) {
@@ -337,7 +512,11 @@ class NutritionCalculator {
                     this.dailyGoals = { ...this.dailyGoals, ...data.dailyGoals };
                 }
                 
-                this.updateDisplay();
+                if (data.userProfile) {
+                    this.userProfile = { ...this.userProfile, ...data.userProfile };
+                    // Load profile data into form elements
+                    setTimeout(() => this.loadUserProfile(), 100);
+                }
             }
         } catch (error) {
             console.warn('Could not load saved data:', error);
