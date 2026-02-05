@@ -1,0 +1,77 @@
+.enrollment-app {
+  margin-bottom: 4rem;
+}
+
+.enrollment-app__intro {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.enrollment-app__filters {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.enrollment-app__filter-toggle {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.enrollment-app__filter-toggle label {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+
+.enrollment-app__summary {
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: 600;
+  gap: 1rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.enrollment-app__status {
+  border-radius: 3px;
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.05rem;
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.4rem;
+  text-transform: uppercase;
+}
+
+.enrollment-app__status--in {
+  background-color: #dff0d8;
+  color: #2d662d;
+}
+
+.enrollment-app__status--out {
+  background-color: #f2dede;
+  color: #8a1f1f;
+}
+
+.enrollment-app__checkbox {
+  height: 18px;
+  width: 18px;
+}
+
+.enrollment-app__notes {
+  color: #5a5a5a;
+  font-size: 0.9rem;
+}
+
+.enrollment-app__footnote {
+  color: #5a5a5a;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+
+.enrollment-app .table > thead > tr > th,
+.enrollment-app .table > tbody > tr > td {
+  vertical-align: middle;
+}
