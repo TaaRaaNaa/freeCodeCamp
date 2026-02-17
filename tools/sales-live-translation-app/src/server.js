@@ -157,7 +157,7 @@ function createApp(config = buildConfigFromEnv()) {
     }
   });
 
-  app.get('*', (req, res) => {
+  app.get(/.*/, (req, res) => {
     res.sendFile(path.join(publicDirectory, 'index.html'));
   });
 
